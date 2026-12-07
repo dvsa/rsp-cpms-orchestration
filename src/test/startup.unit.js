@@ -16,7 +16,7 @@ describe('Node24 startup and deployment wiring', () => {
 		expect(manifest.scripts.start).toBe('npm run build && npm run parallel');
 		expect(manifest.scripts['start:local']).toBe('npm start');
 		expect(manifest.scripts.offline).toContain('--env-file=../.env');
-		expect(manifest.scripts.offline).toContain('--host 127.0.0.1');
+		expect(manifest.scripts.offline).toMatch(/--host \$\{LOCAL_API_HOST:-localhost\}/);
 		expect(manifest.scripts.offline).not.toMatch(/start-local|export-credentials|experimental-require/);
 		expect(manifest.dependencies['aws-sdk']).toBeUndefined();
 		expect(manifest.devDependencies.serverless).toMatch(/^npm:osls@/);
