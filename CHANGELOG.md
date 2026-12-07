@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.2.0](https://github.com/dvsa/rsp-cpms-orchestration/compare/v4.1.0...v4.2.0) (2026-12-07)
+
+
+### Features
+
+* upgrade to node 24 use osls instead of serverless and upgrade to aws sdk3 upgrade ([#113](https://github.com/dvsa/rsp-cpms-orchestration/issues/113)) ([2a8ab1c](https://github.com/dvsa/rsp-cpms-orchestration/commit/2a8ab1c79610726de12e930bacf440486f0e33ce))
+
 ## [4.1.0](https://github.com/dvsa/rsp-cpms-orchestration/compare/v4.0.0...v4.1.0) (2024-08-29)
 
 
