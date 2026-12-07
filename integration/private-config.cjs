@@ -21,7 +21,7 @@ function load(env = process.env, root = path.resolve(__dirname, '..')) {
 
 function localUrl(env) {
 	const port = String(env.LOCAL_HTTP_PORT || '3000');
-	const url = new URL(env.INTEGRATION_BASE_URL || `http://127.0.0.1:${port}/dev`);
+	const url = new URL(env.INTEGRATION_BASE_URL || `http://localhost:${port}/dev`);
 	const host = url.hostname.toLowerCase();
 	if (url.protocol !== 'http:'
 		|| !['127.0.0.1', 'localhost'].includes(host)

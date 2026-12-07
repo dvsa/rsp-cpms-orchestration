@@ -41,13 +41,16 @@ An HTTP 400 in that case is not evidence that no transaction exists. Reconcile
 the original CPMS receipt/report before retrying; do not create a duplicate
 payment to recover a failed queue send.
 
-HTTP listens at `http://127.0.0.1:3000` (routes such as `POST /dev/cardPayment`);
-the local Lambda invocation server uses port `3002`. Both bind to loopback.
+Access the local API at `http://localhost:3000/dev`, for example
+`POST http://localhost:3000/dev/cardPayment`. Offline uses `localhost` with
+the system's address resolution; the local Lambda invocation server uses port
+`3002`. To bind both listeners to IPv4 loopback instead, set
+`LOCAL_API_HOST=127.0.0.1` before starting the service.
 If ports are already in use, leave those processes alone and select free ports:
 `LOCAL_HTTP_PORT=3010 LOCAL_LAMBDA_PORT=3012 npm start`.
 Stop the foreground process with Ctrl+C.
 
-A harmless readiness probe is `curl -i http://127.0.0.1:3000/local-readiness`
+A harmless readiness probe is `curl -i http://localhost:3000/local-readiness`
 (expected HTTP 404). Payment and reporting routes are POST-only and still use
 external non-production CPMS/SQS services. Do not submit financial requests just
 to check startup. Local IAM authorization is disabled by the existing `--noAuth`
@@ -76,7 +79,7 @@ DynamoDB Local are not required.
    ignored `.env` (never commit these settings):
 
    ```dotenv
-   INTEGRATION_BASE_URL=http://127.0.0.1:3000/dev
+   INTEGRATION_BASE_URL=http://localhost:3000/dev
    INTEGRATION_REDIRECT_URL=https://nonprod.pay-roadside-fine.service.gov.uk
    INTEGRATION_REPORT_CODE=<approved code from Bruno Generate Report or listReports>
    INTEGRATION_CONFIRM_LOCAL=yes

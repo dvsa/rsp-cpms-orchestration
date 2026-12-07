@@ -4,7 +4,7 @@ const http = require('node:http');
 // JSON null fails in PaymentService before CPMS authentication or SQS access.
 const body = JSON.stringify({ body: 'null' });
 const request = http.request({
-	hostname: '127.0.0.1',
+	hostname: process.env.LOCAL_API_HOST || 'localhost',
 	port: process.env.LOCAL_LAMBDA_PORT || 3002,
 	path: '/2015-03-31/functions/rsp-cpms-orchestration-dev-cardPayment/invocations',
 	method: 'POST',

@@ -1,9 +1,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
+const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const httpServer = require('node:http');
+const os = require('node:os');
 const path = require('node:path');
+const { scripts } = require('../package.json');
 const { inventory, scenarios } = require('./contracts.cjs');
 const checks = require('./assertions.cjs');
 const fixtures = require('./fixtures.cjs');
@@ -16,6 +19,55 @@ const {
 	render, directory, open, write,
 } = require('./report.cjs');
 const reversals = require('./reversals.cjs');
+
+test('offline command accepts localhost and an IPv4 host override', { timeout: 10000 }, async () => {
+	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'orchestration-host-'));
+	const command = scripts.offline;
+	const serverless = path.join(root, 'node_modules/serverless/bin');
+	fs.mkdirSync(path.join(root, '.webpack'));
+	fs.mkdirSync(serverless, { recursive: true });
+	fs.writeFileSync(path.join(root, '.env'), '');
+	fs.writeFileSync(path.join(serverless, 'serverless.js'), `
+		const http = require('node:http');
+		const host = process.argv[process.argv.indexOf('--host') + 1];
+		const server = http.createServer((request, response) => response.end('ready'));
+		server.listen(0, host, () => console.log(server.address().port));
+		process.on('SIGTERM', () => server.close());
+	`);
+	try {
+		for (const host of ['localhost', '127.0.0.1']) {
+			const env = { ...process.env };
+			if (host === 'localhost') delete env.LOCAL_API_HOST;
+			else env.LOCAL_API_HOST = host;
+			const child = spawn('sh', ['-c', command.replace('&& node ', '&& exec node ')], { cwd: root, env });
+			try {
+				const port = await new Promise((resolve, reject) => {
+					child.stdout.once('data', (data) => resolve(Number(data.toString().trim())));
+					child.once('error', reject);
+					child.once('exit', (code) => reject(new Error(`Offline fixture exited: ${code}`)));
+				});
+				const body = await new Promise((resolve, reject) => {
+					httpServer.get({
+						host, port, path: '/dev/example', autoSelectFamily: false,
+					}, (response) => {
+						let data = '';
+						response.on('data', (chunk) => { data += chunk; });
+						response.on('end', () => resolve(data));
+						response.on('error', reject);
+					}).on('error', reject);
+				});
+				assert.equal(body, 'ready');
+			} finally {
+				if (child.exitCode === null && child.signalCode === null) {
+					child.kill('SIGTERM');
+					await new Promise((resolve) => { child.once('exit', resolve); });
+				}
+			}
+		}
+	} finally {
+		fs.rmSync(root, { recursive: true, force: true });
+	}
+});
 
 function routeSet(file) {
 	const text = fs.readFileSync(file, 'utf8');
@@ -57,7 +109,8 @@ test('local and external target guards require explicit confirmation and reject 
 	assert.throws(() => config.configuration({ CI: 'true', INTEGRATION_CONFIRM_LOCAL: 'yes' }), /CI/);
 	assert.equal(config.configuration({
 		INTEGRATION_CONFIRM_LOCAL: 'yes',
-	}).baseUrl, 'http://127.0.0.1:3000/dev');
+	}).baseUrl, 'http://localhost:3000/dev');
+	assert.equal(config.localUrl({ INTEGRATION_BASE_URL: 'http://127.0.0.1:3000/dev' }), 'http://127.0.0.1:3000/dev');
 	[
 		'https://127.0.0.1:3000/dev',
 		'http://example.org:3000/dev',

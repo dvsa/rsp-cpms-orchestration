@@ -24,7 +24,7 @@
     "lint": "./node_modules/.bin/eslint src",
     "lint:fix": "./node_modules/.bin/eslint src --fix",
     "watch": "./node_modules/.bin/nodemon --watch src --exec npm run build",
-    "offline": "cd .webpack && node --env-file=../.env ../node_modules/serverless/bin/serverless.js offline start --noAuth --localEnvironment --host 127.0.0.1 --httpPort ${LOCAL_HTTP_PORT:-3000} --lambdaPort ${LOCAL_LAMBDA_PORT:-3002}",
+    "offline": "cd .webpack && node --env-file=../.env ../node_modules/serverless/bin/serverless.js offline start --noAuth --localEnvironment --host ${LOCAL_API_HOST:-localhost} --httpPort ${LOCAL_HTTP_PORT:-3000} --lambdaPort ${LOCAL_LAMBDA_PORT:-3002}",
     "parallel": "./node_modules/.bin/run-p watch offline",
     "build": "webpack-cli --config webpack.config.js",
     "start": "npm run build && npm run parallel",
