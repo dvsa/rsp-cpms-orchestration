@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.2.1](https://github.com/dvsa/rsp-cpms-orchestration/compare/v4.2.0...v4.2.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* add pr title check to ensure release please pr are opened ([#116](https://github.com/dvsa/rsp-cpms-orchestration/issues/116)) ([32f5e04](https://github.com/dvsa/rsp-cpms-orchestration/commit/32f5e047f4da9941a135001939429465ce9cd4aa))
+
 ## [4.2.0](https://github.com/dvsa/rsp-cpms-orchestration/compare/v4.1.0...v4.2.0) (2026-12-07)
 
 
